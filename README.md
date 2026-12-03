@@ -192,25 +192,22 @@ Every file follows the same shape: **Priority 1** questions first, then thematic
 
 ## Dynamic domain selection
 
-The domain set isn't chosen once from the initial request — it's built by scanning for signals and can grow mid-build. Requirements and Testing are always in. Everything else gets pulled in when it matches:
+The domain set isn't chosen once from the initial request — it's built by one routing rule, in three steps, and can grow mid-build:
 
-| Signal | Domains added |
-|---|---|
-| UI, dashboard, form | Frontend |
-| service, job, queue | Backend |
-| database, schema, cache | Data |
-| API, SDK, webhook, **connector**, integration | API |
-| auth, payments, secrets, public-facing | Security |
-| deploy, CI/CD, cloud, scaling | Infra |
-| production, cron, monitoring | Observability |
-| AI, LLM, agent, prompt, RAG | AI/LLM |
-| mobile, iOS, Android, offline | Mobile |
-| anything user-facing | Product/UX |
-| scale, latency, high traffic | Cost/Performance |
-| personal data, health, EU/CA users | Compliance |
-| long-lived, team project | Team/Maintenance |
+1. **Always** Requirements and Testing.
+2. **Signals.** Each signal adds every domain it needs, not just the obvious one. "Payments" adds Backend, Data, Security, *and* Compliance. "RAG" adds AI/LLM, Data, and Compliance.
+3. **Dependencies.** Some domains never travel alone:
 
-A "tool with connectors" isn't just an API question — it pulls in API (contract, third-party auth), Security (credential storage per connector, blast radius if one leaks), and Testing (mocking each connector's failure modes) together. If self-answering later reveals a new need — say, a persistent store you didn't expect — the scan re-runs and adds Data mid-task.
+| Selected | Also requires | Why |
+|---|---|---|
+| API / connectors | Security | every integration crosses a trust boundary |
+| AI / LLM | Security, Observability, Cost | prompt injection and tool permissions; traces for non-deterministic output; token spend |
+| Mobile | Frontend, Security, Product/UX | a device UI, on-device data, a human user |
+| Infra | Observability | anything deployed must be observable |
+
+A "tool with connectors" isn't just an API question — it pulls in API (contract, third-party auth), Security (credential storage per connector, blast radius if one leaks), and Testing (mocking each connector's failure modes) together. If self-answering later reveals a new need — say, a persistent store you didn't expect — the rule re-runs for that signal and adds Data mid-task.
+
+The full signal table lives in one place, [`SKILL.md`](SKILL.md) step 1, mirrored verbatim in [`PROMPT.md`](PROMPT.md). Its presets (CRUD app, public API, RAG, payments, …) are derived from the rule and double as a regression check, so the routing can't quietly drift into two versions that disagree.
 
 ## Three ways to use it
 
@@ -265,7 +262,7 @@ Run Verification for every domain in the final set, including ones added mid-bui
 
 ## Extending it
 
-Add a domain by dropping `questions/15-yourdomain.md` in, following the existing shape (Priority 1 → sections → Verification), then add a row to the signal table in `SKILL.md` and `PROMPT.md` so it gets picked up dynamically.
+Add a domain by dropping `questions/15-yourdomain.md` in, following the existing shape (Priority 1 → sections → Verification), then add a row to the signal table in `SKILL.md` and `PROMPT.md` so it gets picked up dynamically. Any change to routing must keep `python scripts/check_routing.py` passing: it recomputes every preset from the rule and checks that `PROMPT.md` still mirrors `SKILL.md`.
 
 For source-backed specialist knowledge, add a pack under `packs/<name>/core.md` and optionally `packs/<name>/full.md`. Keep packs compact and decision-shaped rather than writing long summaries.
 

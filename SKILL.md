@@ -22,25 +22,47 @@ If unsure, use Mode A. Silence is not a request to be interviewed.
 
 ### 1. Build the working domain set dynamically
 
-For every build, include Requirements and Testing. Then inspect both the request and the existing project for domain signals:
+This is the single routing rule. The presets at the end of this file are derived from it, not a second router.
 
-| Signal in the request or project | Domain file |
+Domains are numbered by file: `00` requirements, `01` frontend, `02` backend, `03` data, `04` api, `05` security, `06` infra, `07` testing, `08` observability, `09` ai-llm, `10` mobile, `11` product-ux, `12` cost-performance, `13` compliance, `14` team-maintenance. Domain `NN` means `questions/core/NN-*.md` at Core depth and `questions/NN-*.md` at Full depth.
+
+**Step 1 — Always include** `00` Requirements and `07` Testing for every build.
+
+**Step 2 — Match signals.** Inspect both the request and the existing project. Every signal that matches adds all of its domains:
+
+| Signal in the request or project | Domains |
 |---|---|
-| UI, page, component, dashboard, form, frontend | `01-frontend.md` |
-| service, endpoint, job, queue, backend, business logic | `02-backend.md` |
-| database, schema, storage, persistence, migration, cache | `03-data.md` |
-| API, SDK, webhook, connector, integration, OAuth | `04-api.md` |
-| authentication, accounts, payments, secrets, external input, public exposure | `05-security.md` |
-| deployment, CI/CD, containers, cloud, scaling | `06-infra.md` |
-| production, unattended work, cron, monitoring | `08-observability.md` |
-| AI, LLM, agent, prompt, model, RAG, tool use | `09-ai-llm.md` |
-| mobile, iOS, Android, offline, PWA | `10-mobile.md` |
-| human-facing workflow, onboarding, errors, CLI | `11-product-ux.md` |
-| scale, latency, traffic, token or cloud spend | `12-cost-performance.md` |
-| personal or regulated data, health, finance, minors, licensing | `13-compliance.md` |
-| maintained, long-lived, or team-owned work | `14-team-maintenance.md` |
+| UI, page, component, dashboard, form, frontend | 01 |
+| service, endpoint, job, queue, worker, backend, business logic | 02 |
+| database, schema, storage, persistence, migration, cache | 03 |
+| API, SDK, webhook, connector, integration, OAuth | 04 |
+| authentication, accounts, login, sessions, secrets, untrusted input, file upload | 05 |
+| public exposure: public API, internet-facing, open signup | 05, 08, 12 |
+| payments, billing, money movement | 02, 03, 05, 13 |
+| deployment, CI/CD, containers, hosting | 06 |
+| infrastructure change: cloud resources, IaC, networking, clusters | 06, 12, 14 |
+| production, unattended work, cron, scheduled jobs | 08 |
+| AI, LLM, agent, prompt, model, tool use | 09 |
+| RAG, embeddings, vector store, document ingestion | 09, 03, 13 |
+| ETL, data pipeline, batch processing | 03, 06, 08, 13 |
+| mobile, iOS, Android, offline, PWA | 10 |
+| human-facing workflow, onboarding, chatbot, assistant, CLI, error messages | 11 |
+| scale, latency, traffic, token or cloud spend | 12 |
+| personal or regulated data, health, finance, minors, licensing | 13 |
+| maintained, long-lived, or team-owned work | 14 |
 
-Do not stop at the first match. A connector, for example, normally pulls in API, Security, and Testing. If answering one domain reveals another dependency, add that domain and continue until a complete pass reveals no new domains.
+**Step 3 — Apply dependencies.** A selected domain also requires:
+
+| Selected | Also add | Why |
+|---|---|---|
+| 04 API | 05 | Every integration crosses a trust boundary: credentials, scopes, untrusted payloads. |
+| 09 AI/LLM | 05, 08, 12 | Prompt injection and tool permissions; non-deterministic output needs traces; token spend grows silently. |
+| 10 Mobile | 01, 05, 11 | A device UI, on-device data and credentials, a human user. |
+| 06 Infra | 08 | Anything deployed must be observable. |
+
+Dependency targets have no dependencies of their own, so one pass is complete.
+
+Do not stop at the first match. If answering one domain surfaces a new signal mid-build — a "simple form" turns out to accept file uploads — re-run steps 2 and 3 for that signal and continue until a complete pass adds no new domains.
 
 ### 2. Load the smallest sufficient base question depth
 
@@ -145,20 +167,23 @@ When the user explicitly requests an interview:
 
 ## Preset domain combinations
 
-Use these as a sanity check, not a fixed router:
+These are not a second router. Each row is the result of applying the routing rule in step 1 to a typical request, so they double as a regression check: if an edit to the signal or dependency tables changes a row here, the edit changed routing behavior and the row must be updated deliberately.
 
-| Building | Expected domains |
-|---|---|
-| CRUD web app | 00, 01, 02, 03, 05, 07 |
-| Public API or SDK | 00, 02, 04, 05, 08, 12, 07 |
-| Connectors or integrations | 00, 04, 05, 07, plus each connector's dependencies |
-| AI agent or chatbot | 00, 09, 05, 12, 08, 11, 07 |
-| RAG pipeline | 00, 09, 03, 12, 13, 07 |
-| Data pipeline or ETL | 00, 03, 06, 08, 13, 07 |
-| Mobile app | 00, 10, 01, 05, 11, 07 |
-| Infrastructure change | 00, 06, 08, 12, 14, 07 |
-| Payments feature | 00, 02, 03, 05, 13, 07 |
-| One-off script | 00, 07 |
+| Building | Signals that fire | Domains |
+|---|---|---|
+| CRUD web app | UI, backend, database, accounts | 00, 01, 02, 03, 05, 07 |
+| Public API or SDK | API, public exposure, endpoint | 00, 02, 04, 05, 07, 08, 12 |
+| Connectors or integrations | connector (+ 04 → 05) | 00, 04, 05, 07, plus each connector's own signals |
+| AI agent or chatbot | AI, chatbot (+ 09 → 05, 08, 12) | 00, 05, 07, 08, 09, 11, 12 |
+| Backend AI agent, no human-facing surface | AI, worker (+ 09 → 05, 08, 12) | 00, 02, 05, 07, 08, 09, 12 |
+| RAG pipeline | RAG (+ 09 → 05, 08, 12) | 00, 03, 05, 07, 08, 09, 12, 13 |
+| Data pipeline or ETL | ETL (+ 06 → 08) | 00, 03, 06, 07, 08, 13 |
+| Mobile app | mobile (+ 10 → 01, 05, 11) | 00, 01, 05, 07, 10, 11 |
+| Infrastructure change | infrastructure change (+ 06 → 08) | 00, 06, 07, 08, 12, 14 |
+| Payments feature | payments | 00, 02, 03, 05, 07, 13 |
+| One-off script | none | 00, 07 |
+
+RAG includes Security because retrieved documents are a primary indirect prompt-injection path and retrieval needs access control.
 
 ## Guardrails
 
