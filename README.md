@@ -26,7 +26,7 @@ It helps an LLM slow down, inspect the task, ask itself the right engineering qu
 Two halves work together:
 
 - **697 questions** across 15 engineering domains — *what* a task must resolve
-- **60 decision cards** in 10 source-backed packs — *how* experienced engineers resolve it, distilled from Kleppmann, Nygard, Evans, Ousterhout, Feathers, Khorikov, and others
+- **67 decision cards** in 11 source-backed packs — *how* experienced engineers resolve it, distilled from Kleppmann, Nygard, Evans, Ousterhout, Feathers, Khorikov, Wathan & Schoger, Krug, and others
 
 Neither is loaded whole. The agent selects the slice the task actually signals, so a typical run costs about **3,000 tokens**.
 
@@ -143,7 +143,7 @@ No grade named, nothing changes — the normal sufficiency check runs as before 
 
 Neither replaces the other. A great book does not cover every product, security, testing, or operational concern; a broad question bank does not contain every hard-won systems-design tradeoff.
 
-Ten packs ship today, each a handful of decision cards rather than a summary. [`packs/registry.md`](packs/registry.md) routes between them:
+Eleven packs ship today, each a handful of decision cards rather than a summary. [`packs/registry.md`](packs/registry.md) routes between them:
 
 | Pack | Depth it adds | Source |
 |---|---|---|
@@ -157,6 +157,7 @@ Ten packs ship today, each a handful of decision cards rather than a summary. [`
 | [`legacy-change`](packs/legacy-change/core.md) | seams, characterization tests, incremental replacement | *Working Effectively with Legacy Code*, *Refactoring* |
 | [`testing-design`](packs/testing-design/core.md) | what to test, what to mock, why a suite is untrusted | *Unit Testing: Principles, Practices, and Patterns* |
 | [`product-discovery`](packs/product-discovery/core.md) | whether the thing should exist at all | *The Mom Test*, *Inspired* |
+| [`interface-design`](packs/interface-design/core.md) | first-screen clarity, hierarchy, spacing, contrast, responsive layout | *Refactoring UI*, *Don't Make Me Think*, WCAG 2.2 |
 
 For each task, the agent first selects the base domains and Core/Full depth, then reads the compact pack registry and adds zero to two relevant packs only where they sharpen the decision. Pack names describe the capability they add; their book sources are documented as provenance.
 

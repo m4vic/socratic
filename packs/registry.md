@@ -14,6 +14,7 @@ Read this only after choosing the relevant base domains and Core/Full depth. Sel
 | `legacy-change` | modifying code that already works, has no tests, or nobody fully understands; incremental replacement | Testing, Backend, Team/Maintenance, Infra |
 | `testing-design` | deciding what to test, what to mock, or why a suite is slow, brittle, or untrusted | Testing, Backend, Data, Team/Maintenance |
 | `product-discovery` | whether the thing should exist at all — unproven value, unvalidated problem, undefined audience | Requirements, Product/UX, Cost/Performance |
+| `interface-design` | anything people look at — websites, landing pages, dashboards, redesigns: first-screen clarity, visual hierarchy, spacing and type scales, colour and contrast, component consistency, conventions, responsive layout | Frontend, Product/UX, Testing |
 
 ## Choosing between adjacent packs
 
@@ -22,6 +23,7 @@ Read this only after choosing the relevant base domains and Core/Full depth. Sel
 - `ai-engineering` covers the model layer; `agent-design` covers the orchestration above it.
 - The Testing domain establishes what must be covered; `testing-design` decides whether the resulting tests are worth keeping.
 - `product-discovery` runs before the engineering packs, not alongside them.
+- The Frontend domain covers whether the interface is built correctly; the Product/UX domain covers whether the flow works; `interface-design` covers whether each screen communicates. If who the page is for is still unproven, run `product-discovery` first.
 
 ## Source provenance
 
@@ -37,6 +39,7 @@ Read this only after choosing the relevant base domains and Core/Full depth. Sel
 | `legacy-change` | *Working Effectively with Legacy Code* by Michael C. Feathers; *Refactoring* by Martin Fowler |
 | `testing-design` | *Unit Testing: Principles, Practices, and Patterns* by Vladimir Khorikov |
 | `product-discovery` | *The Mom Test* by Rob Fitzpatrick; *Inspired* by Marty Cagan |
+| `interface-design` | *Refactoring UI* by Adam Wathan and Steve Schoger; *Don't Make Me Think* by Steve Krug; WCAG 2.2 |
 
 Source material informs the decision cards. It is not loaded in full, copied verbatim, or treated as an authority above the task's actual constraints.
 

@@ -70,6 +70,7 @@ Domain numbers: 00 Requirements, 01 Frontend, 02 Backend, 03 Data, 04 API, 05 Se
 | Signal | Domains |
 |---|---|
 | UI, page, component, dashboard, form, frontend | 01 |
+| website, landing page, marketing site, redesign, visual design, look and feel | 01, 11 |
 | service, endpoint, job, queue, worker, backend, business logic | 02 |
 | database, schema, storage, persistence, migration, cache | 03 |
 | API, SDK, webhook, connector, integration, OAuth | 04 |
@@ -150,6 +151,7 @@ After choosing domains, apply zero to two lenses, only when one sharpens a real 
 - **legacy-change** — changing code that works but lacks tests. Pin current behavior with tests before changing it; one refactor or one behavior change per commit, never both; replace incrementally, not in a rewrite.
 - **testing-design** — what to test and mock. Assert on observable outcomes, not internals; mock only dependencies outside the app that others can observe; make every test fail once before trusting it; delete tests that catch nothing.
 - **product-discovery** — when the value itself is unproven; run it before the engineering lenses. Look for evidence in past behavior and money already spent; ask what people did, not what they would do; test the one assumption that would sink the idea first; write kill criteria with a number and a date.
+- **interface-design** — websites, landing pages, dashboards, redesigns. A first-time visitor knows what it is, who it is for, and the one next action within five seconds; one focal point per screen, with hierarchy from weight, colour, and space; spacing and type from a defined scale; contrast at least 4.5:1 for text and never colour alone; reuse existing components; follow web conventions; design each screen width deliberately. Judge rendered screenshots, not the CSS.
 
 ## Domains and what to self-answer
 
@@ -188,6 +190,7 @@ After choosing domains, apply zero to two lenses, only when one sharpens a real 
 | Building | Signals that fire | Domains |
 |---|---|---|
 | CRUD web app | UI, backend, database, accounts | 00, 01, 02, 03, 05, 07 |
+| Landing page or marketing site | website | 00, 01, 07, 11 |
 | Public API or SDK | API, public exposure, endpoint | 00, 02, 04, 05, 07, 08, 12 |
 | Connectors or integrations | connector (+ 04 → 05) | 00, 04, 05, 07, plus each connector's own signals |
 | AI agent or chatbot | AI, chatbot (+ 09 → 05, 08, 12) | 00, 05, 07, 08, 09, 11, 12 |

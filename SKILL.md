@@ -33,6 +33,7 @@ Domains are numbered by file: `00` requirements, `01` frontend, `02` backend, `0
 | Signal in the request or project | Domains |
 |---|---|
 | UI, page, component, dashboard, form, frontend | 01 |
+| website, landing page, marketing site, redesign, visual design, look and feel | 01, 11 |
 | service, endpoint, job, queue, worker, backend, business logic | 02 |
 | database, schema, storage, persistence, migration, cache | 03 |
 | API, SDK, webhook, connector, integration, OAuth | 04 |
@@ -99,6 +100,7 @@ Examples:
 - Use `packs/legacy-change/core.md` when modifying code that already works, has no tests, or is being replaced incrementally.
 - Use `packs/testing-design/core.md` when deciding what to test, what to mock, or why a suite is brittle or untrusted.
 - Use `packs/product-discovery/core.md` when the value of the thing itself is unproven — before the engineering packs, not alongside them.
+- Use `packs/interface-design/core.md` when building or reviewing anything people look at — a website, landing page, dashboard, or redesign — for hierarchy, spacing, colour, consistency, conventions, and responsive layout.
 
 New packs follow the same overlay pattern. Consult `packs/registry.md` for pairings and for choosing between adjacent packs.
 
@@ -172,6 +174,7 @@ These are not a second router. Each row is the result of applying the routing ru
 | Building | Signals that fire | Domains |
 |---|---|---|
 | CRUD web app | UI, backend, database, accounts | 00, 01, 02, 03, 05, 07 |
+| Landing page or marketing site | website | 00, 01, 07, 11 |
 | Public API or SDK | API, public exposure, endpoint | 00, 02, 04, 05, 07, 08, 12 |
 | Connectors or integrations | connector (+ 04 → 05) | 00, 04, 05, 07, plus each connector's own signals |
 | AI agent or chatbot | AI, chatbot (+ 09 → 05, 08, 12) | 00, 05, 07, 08, 09, 11, 12 |
