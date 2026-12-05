@@ -28,7 +28,7 @@ Two halves work together:
 - **697 questions** across 15 engineering domains — *what* a task must resolve
 - **67 decision cards** in 11 source-backed packs — *how* experienced engineers resolve it, distilled from Kleppmann, Nygard, Evans, Ousterhout, Feathers, Khorikov, Wathan & Schoger, Krug, and others
 
-Neither is loaded whole. The agent selects the slice the task actually signals, so a typical run costs about **3,000 tokens**.
+Neither is loaded whole. The agent selects only the slice the task actually signals; everything else stays on disk.
 
 Not a form. Not a checklist. A lightweight reasoning loop.
 
@@ -106,17 +106,7 @@ The point is to ask the most useful questions at the right time without burning 
 
 ### What it actually costs
 
-The whole repository is roughly 29,000 tokens. A normal run loads under a tenth of it. Counted with `tiktoken` (`o200k_base`), not estimated:
-
-| What loads | Tokens | When |
-|---|---:|---|
-| `SKILL.md` | ~2,300 | Every run |
-| **Typical pass** — SKILL + 4 core domains | **~2,800** | Most work |
-| All 15 core domains | ~4,100 | Broad prototype review |
-| Heavy pass — SKILL + 8 full domains + 1 pack | ~10,900 | Production, money, PII |
-| Entire repository | ~29,000 | Never |
-
-For scale: the median `SKILL.md` across Anthropic's 31 officially published skills is **2,255 tokens**. Socratic's entry point is the same size as a first-party skill — the depth lives in files that stay on disk until the task calls for them.
+Every run loads `SKILL.md` plus the question files for the domains the task signals — Core by default, Full only for production, money, PII, or an explicit deep review — and zero to two packs. A normal run loads a small fraction of the repository; the depth lives in files that stay on disk until the task calls for them.
 
 **The Core/Full split is worth 7.5×.** All fifteen compact domain files together are 1,804 tokens; the fifteen complete ones are 13,599. Core files average about 120 tokens each, so even a maximal compact pass costs less than the skill's own instructions.
 
